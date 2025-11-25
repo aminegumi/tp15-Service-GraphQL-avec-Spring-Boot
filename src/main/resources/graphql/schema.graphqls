@@ -1,24 +1,52 @@
+# ============================
+# ENUMS
+# ============================
+
 enum TypeCompte {
     COURANT
     EPARGNE
 }
 
-type Query {
-    allComptes: [Compte]
-    compteById(id : ID):Compte
-    totalSolde: SoldeStats
+enum TypeTransaction {
+    DEPOT
+    RETRAIT
 }
+
+# ============================
+# TYPES
+# ============================
 
 type Compte {
     id: ID
     solde: Float
     dateCreation: String
     type: TypeCompte
+    transactions: [Transaction]   # Optionnel mais recommandé
 }
 
-type Mutation {
-    saveCompte(compte:CompteRequest):Compte
+type Transaction {
+    id: ID
+    montant: Float
+    date: String
+    type: TypeTransaction
+    compte: Compte
 }
+
+type SoldeStats {
+    count: Int
+    sum: Float
+    average: Float
+}
+
+type TransactionStats {
+    count: Int
+    sumDepots: Float
+    sumRetraits: Float
+}
+
+# ============================
+# INPUTS
+# ============================
 
 input CompteRequest {
     solde: Float
@@ -26,8 +54,37 @@ input CompteRequest {
     type: TypeCompte
 }
 
-type SoldeStats {
-    count: Int
-    sum: Float
-    average: Float
+input TransactionRequest {
+    compteId: ID!
+    montant: Float!
+    date: String!
+    type: TypeTransaction!
+}
+
+# ============================
+# QUERIES
+# ============================
+
+type Query {
+    # Comptes
+    allComptes: [Compte]
+    compteById(id: ID): Compte
+    totalSolde: SoldeStats
+
+    # Transactions
+    allTransactions: [Transaction]
+    compteTransactions(id: ID!): [Transaction]
+    transactionStats: TransactionStats
+}
+
+# ============================
+# MUTATIONS
+# ============================
+
+type Mutation {
+    # Comptes
+    saveCompte(compte: CompteRequest): Compte
+
+    # Transactions
+    addTransaction(transaction: TransactionRequest): Transaction
 }
